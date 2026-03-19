@@ -12,6 +12,10 @@ Volgorde: van makkelijk naar moeilijk.
 4. Plak de code van een voorbeeld in de module.
 5. Run de macro met `F5` (of via het menu in Office).
 
+Extra:
+- Na elk voorbeeld staat een oefening met onvolledige code.
+- De uitwerkingen staan in `OPLOSSINGEN.md`.
+
 ---
 
 ## 1) Excel (makkelijk): Welkomstbericht met variabelen
@@ -37,6 +41,28 @@ Sub WelkomLeerling()
               "Je bent " & leeftijd & " jaar oud."
 
     MsgBox bericht, vbInformation, "Eerste VBA macro"
+End Sub
+```
+
+### Oefening 1 (onvolledige code)
+
+Doel: toon een ander bericht voor leerlingen van 17+.
+
+```vba
+Option Explicit
+
+Sub Oefening1_WelkomMetControle()
+    Dim naam As String
+    Dim leeftijd As Integer
+
+    naam = InputBox("Wat is je naam?")
+    leeftijd = CInt(InputBox("Hoe oud ben je?"))
+
+    If leeftijd >= 17 Then
+        MsgBox "Welkom " & naam & ", jij mag meedoen aan de gevorderde opdracht.", vbInformation
+    Else
+        ' TODO: toon hier een bericht voor jongere leerlingen
+    End If
 End Sub
 ```
 
@@ -83,6 +109,33 @@ Sub BerekenGemiddelde()
 End Sub
 ```
 
+### Oefening 2 (onvolledige code)
+
+Doel: bereken een gemiddelde over een variabel aantal rijen.
+
+```vba
+Option Explicit
+
+Sub Oefening2_GemiddeldeTotLaatsteRij()
+    Dim i As Long
+    Dim laatsteRij As Long
+    Dim som As Double
+    Dim gemiddelde As Double
+
+    som = 0
+    ' TODO: bepaal hier de laatste ingevulde rij in kolom A
+
+    For i = 1 To laatsteRij
+        som = som + Cells(i, 1).Value
+    Next i
+
+    gemiddelde = som / laatsteRij
+    Range("B1").Value = gemiddelde
+
+    ' TODO: kleur B1 groen als gemiddelde >= 5.5, anders rood
+End Sub
+```
+
 **Idee voor uitbreiding**
 - Laat de macro automatisch stoppen bij de laatste ingevulde rij in kolom A.
 
@@ -119,6 +172,32 @@ Sub SchoonDataOp()
     Loop
 
     MsgBox "Data opgeschoond tot rij " & (rij - 1), vbInformation
+End Sub
+```
+
+### Oefening 3 (onvolledige code)
+
+Doel: schoon data op, en vervang ook spaties midden in de tekst.
+
+```vba
+Option Explicit
+
+Sub Oefening3_ExtraOpschonen()
+    Dim rij As Long
+    Dim tekst As String
+
+    rij = 1
+
+    Do While Cells(rij, 1).Value <> ""
+        tekst = Cells(rij, 1).Value
+        tekst = Trim(tekst)
+        tekst = UCase(tekst)
+        ' TODO: verwijder hier streepjes
+        ' TODO: verwijder hier ook alle spaties binnen de tekst
+
+        Cells(rij, 2).Value = tekst
+        rij = rij + 1
+    Loop
 End Sub
 ```
 
@@ -167,6 +246,33 @@ Sub MaakVerslagTemplate()
     End With
 
     MsgBox "Verslagtemplate is aangemaakt.", vbInformation
+End Sub
+```
+
+### Oefening 4 (onvolledige code)
+
+Doel: maak een eenvoudige Word-template en formatteer de titel.
+
+```vba
+Option Explicit
+
+Sub Oefening4_BasisTemplateWord()
+    Dim doc As Document
+    Dim rng As Range
+
+    Set doc = ActiveDocument
+    Set rng = doc.Range(0, 0)
+
+    rng.Text = "Korte opdracht" & vbCrLf & _
+               "Naam: ____________________" & vbCrLf & _
+               "Datum: " & Format(Date, "dd-mm-yyyy")
+
+    With doc.Paragraphs(1).Range
+        .Font.Name = "Calibri"
+        .Font.Size = 18
+        ' TODO: zet de titel vet
+        ' TODO: centreer de titel
+    End With
 End Sub
 ```
 
@@ -248,6 +354,50 @@ Sub MaakCategorieRapport()
 End Sub
 ```
 
+### Oefening 5 (onvolledige code)
+
+Doel: tel bedragen op per categorie en schrijf die weg op een rapportblad.
+
+```vba
+Option Explicit
+
+Sub Oefening5_CategorieTotalen()
+    Dim wsBron As Worksheet
+    Dim wsRapport As Worksheet
+    Dim laatsteRij As Long
+    Dim i As Long
+    Dim categorie As String
+    Dim bedrag As Double
+    Dim dict As Object
+    Dim sleutel As Variant
+    Dim rijRapport As Long
+
+    Set wsBron = ActiveSheet
+    laatsteRij = wsBron.Cells(wsBron.Rows.Count, 1).End(xlUp).Row
+    Set dict = CreateObject("Scripting.Dictionary")
+
+    For i = 2 To laatsteRij
+        categorie = CStr(wsBron.Cells(i, 1).Value)
+        bedrag = CDbl(wsBron.Cells(i, 2).Value)
+
+        ' TODO: als categorie al bestaat, tel bedrag op
+        ' TODO: anders voeg categorie toe aan dictionary
+    Next i
+
+    Set wsRapport = Worksheets.Add
+    wsRapport.Name = "Rapport_Oefening"
+    wsRapport.Range("A1").Value = "Categorie"
+    wsRapport.Range("B1").Value = "Totaal"
+
+    rijRapport = 2
+    For Each sleutel In dict.Keys
+        wsRapport.Cells(rijRapport, 1).Value = sleutel
+        wsRapport.Cells(rijRapport, 2).Value = dict(sleutel)
+        rijRapport = rijRapport + 1
+    Next sleutel
+End Sub
+```
+
 **Idee voor uitbreiding**
 - Sorteer categorieen op hoogste totaal.
 - Laat gebruikers via een `InputBox` kiezen welke kolommen gebruikt worden.
@@ -261,3 +411,10 @@ Laat leerlingen per voorbeeld steeds deze vragen beantwoorden:
 2. Welke verwerking gebeurt er?
 3. Wat is de output?
 4. Hoe zou je dit in een andere taal (zoals Python of JavaScript) schrijven?
+
+## Bestanden in deze repository
+
+- `README.md`: de 5 uitgewerkte voorbeelden + oefeningen met onvolledige code
+- `OPLOSSINGEN.md`: complete uitwerkingen van alle 5 oefeningen
+- `voorbeelden/VBA_voorbeelden.xlsx`: oefenbestand voor Excel-voorbeelden
+- `voorbeelden/VBA_voorbeelden_word.docx`: oefenbestand voor Word-voorbeeld
