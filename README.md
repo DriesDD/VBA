@@ -31,11 +31,17 @@ Option Explicit
 
 Sub WelkomLeerling()
     Dim naam As String
-    Dim leeftijd As Integer
+    Dim leeftijd As Long
+    Dim leeftijdInput As String
     Dim bericht As String
 
     naam = InputBox("Wat is je naam?")
-    leeftijd = CInt(InputBox("Hoe oud ben je?"))
+    leeftijdInput = InputBox("Hoe oud ben je?")
+    If Not IsNumeric(leeftijdInput) Then
+        MsgBox "Geef een geldig getal in voor leeftijd.", vbExclamation
+        Exit Sub
+    End If
+    leeftijd = CLng(leeftijdInput)
 
     bericht = "Welkom, " & naam & "!" & vbCrLf & _
               "Je bent " & leeftijd & " jaar oud."
@@ -53,10 +59,16 @@ Option Explicit
 
 Sub Oefening1_WelkomMetControle()
     Dim naam As String
-    Dim leeftijd As Integer
+    Dim leeftijd As Long
+    Dim leeftijdInput As String
 
     naam = InputBox("Wat is je naam?")
-    leeftijd = CInt(InputBox("Hoe oud ben je?"))
+    leeftijdInput = InputBox("Hoe oud ben je?")
+    If Not IsNumeric(leeftijdInput) Then
+        MsgBox "Geef een geldig getal in voor leeftijd.", vbExclamation
+        Exit Sub
+    End If
+    leeftijd = CLng(leeftijdInput)
 
     If leeftijd >= 17 Then
         MsgBox "Welkom " & naam & ", jij mag meedoen aan de gevorderde opdracht.", vbInformation
@@ -80,24 +92,37 @@ End Sub
 - Voorwaardelijke opmaak via code
 
 **Situatie**
-- In kolom `A` staan 10 punten (A1:A10).
+- In cel `A1` staat de koptekst `Punten`.
+- In `A2:A11` staan de 10 punten.
 - De macro berekent het gemiddelde en zet dit in `B1`.
 
 ```vba
 Option Explicit
 
 Sub BerekenGemiddelde()
-    Dim i As Integer
+    Dim i As Long
+    Dim laatsteRij As Long
+    Dim aantal As Long
     Dim som As Double
     Dim gemiddelde As Double
 
     som = 0
+    aantal = 0
+    laatsteRij = Cells(Rows.Count, 1).End(xlUp).Row
 
-    For i = 1 To 10
-        som = som + Cells(i, 1).Value
+    For i = 2 To laatsteRij
+        If IsNumeric(Cells(i, 1).Value) Then
+            som = som + CDbl(Cells(i, 1).Value)
+            aantal = aantal + 1
+        End If
     Next i
 
-    gemiddelde = som / 10
+    If aantal = 0 Then
+        MsgBox "Geen numerieke punten gevonden in kolom A.", vbExclamation
+        Exit Sub
+    End If
+
+    gemiddelde = som / aantal
     Range("B1").Value = gemiddelde
     Range("B1").NumberFormat = "0.00"
 
@@ -119,17 +144,27 @@ Option Explicit
 Sub Oefening2_GemiddeldeTotLaatsteRij()
     Dim i As Long
     Dim laatsteRij As Long
+    Dim aantal As Long
     Dim som As Double
     Dim gemiddelde As Double
 
     som = 0
+    aantal = 0
     ' TODO: bepaal hier de laatste ingevulde rij in kolom A
 
-    For i = 1 To laatsteRij
-        som = som + Cells(i, 1).Value
+    For i = 2 To laatsteRij
+        If IsNumeric(Cells(i, 1).Value) Then
+            som = som + CDbl(Cells(i, 1).Value)
+            aantal = aantal + 1
+        End If
     Next i
 
-    gemiddelde = som / laatsteRij
+    If aantal = 0 Then
+        MsgBox "Geen numerieke punten gevonden in kolom A.", vbExclamation
+        Exit Sub
+    End If
+
+    gemiddelde = som / aantal
     Range("B1").Value = gemiddelde
 
     ' TODO: kleur B1 groen als gemiddelde >= 5.5, anders rood

@@ -11,10 +11,16 @@ Option Explicit
 
 Sub Oefening1_WelkomMetControle()
     Dim naam As String
-    Dim leeftijd As Integer
+    Dim leeftijd As Long
+    Dim leeftijdInput As String
 
     naam = InputBox("Wat is je naam?")
-    leeftijd = CInt(InputBox("Hoe oud ben je?"))
+    leeftijdInput = InputBox("Hoe oud ben je?")
+    If Not IsNumeric(leeftijdInput) Then
+        MsgBox "Geef een geldig getal in voor leeftijd.", vbExclamation
+        Exit Sub
+    End If
+    leeftijd = CLng(leeftijdInput)
 
     If leeftijd >= 17 Then
         MsgBox "Welkom " & naam & ", jij mag meedoen aan de gevorderde opdracht.", vbInformation
@@ -34,17 +40,27 @@ Option Explicit
 Sub Oefening2_GemiddeldeTotLaatsteRij()
     Dim i As Long
     Dim laatsteRij As Long
+    Dim aantal As Long
     Dim som As Double
     Dim gemiddelde As Double
 
     som = 0
+    aantal = 0
     laatsteRij = Cells(Rows.Count, 1).End(xlUp).Row
 
-    For i = 1 To laatsteRij
-        som = som + Cells(i, 1).Value
+    For i = 2 To laatsteRij
+        If IsNumeric(Cells(i, 1).Value) Then
+            som = som + CDbl(Cells(i, 1).Value)
+            aantal = aantal + 1
+        End If
     Next i
 
-    gemiddelde = som / laatsteRij
+    If aantal = 0 Then
+        MsgBox "Geen numerieke punten gevonden in kolom A.", vbExclamation
+        Exit Sub
+    End If
+
+    gemiddelde = som / aantal
     Range("B1").Value = gemiddelde
 
     If gemiddelde >= 5.5 Then
